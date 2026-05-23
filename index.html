@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="logo.png">
+<title>The Photographer’s Path</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0A0D14;
+    --bg-surface: #111827;
+    --bg-surface2: #161f30;
+    --text-primary: #F5F5F0;
+    --text-muted: #8A94A8;
+    --accent: #3ECFB2;
+    --accent-dim: rgba(62,207,178,0.15);
+    --accent-glow: rgba(62,207,178,0.06);
+    --gold: #F0A050;
+    --gold-dim: rgba(240,160,80,0.12);
+    --rust: #E05C3A;
+    --rust-dim: rgba(224,92,58,0.1);
+    --border: rgba(255,255,255,0.06);
+    --border-accent: rgba(62,207,178,0.25);
+    --radius: 12px;
+    --radius-sm: 6px;
+    --ease: cubic-bezier(0.16,1,0.3,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-up {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* TOP STRIP */
+  .top-strip {
+    background: rgba(10,13,20,0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 10px 40px;
+    display: flex;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    animation: fadeDown 0.6s var(--ease) both;
+  }
+  .top-strip span:last-child { color: var(--text-muted); }
+
+  /* HERO */
+  .hero {
+    padding: 100px 40px 80px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 80% 60% at 15% 50%, rgba(62,207,178,0.05) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 80% at 85% 20%, rgba(240,160,80,0.04) 0%, transparent 70%);
+  }
+  .hero::before {
+    content: 'LIGHT / SHADOW / STORY';
+    position: absolute;
+    right: -20px; top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .25em;
+    color: rgba(255,255,255,0.03);
+    pointer-events: none;
+    user-select: none;
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    animation: fadeUp 0.7s var(--ease) 0.1s both;
+  }
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(48px, 6.5vw, 84px);
+    font-weight: 400;
+    line-height: 1.0;
+    max-width: 780px;
+    margin-bottom: 28px;
+    letter-spacing: -0.01em;
+    animation: fadeUp 0.7s var(--ease) 0.22s both;
+  }
+  .hero-title em { font-style: italic; color: var(--accent); }
+  .hero-sub {
+    font-size: 17px;
+    color: var(--text-muted);
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 36px;
+    animation: fadeUp 0.7s var(--ease) 0.34s both;
+  }
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    animation: fadeUp 0.7s var(--ease) 0.46s both;
+  }
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.02);
+    transition: border-color 0.25s, color 0.25s;
+  }
+  .tag:hover { border-color: var(--border-accent); color: var(--accent); }
+  .tag.accent { border-color: var(--border-accent); color: var(--accent); background: var(--accent-glow); }
+
+  /* LAYOUT */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+  .two-col { display: grid; grid-template-columns: 220px 1fr; gap: 56px; align-items: start; }
+
+  /* SIDEBAR */
+  .sidebar { position: sticky; top: 56px; padding: 32px 0; }
+  .sidebar-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    opacity: 0.6;
+  }
+  .sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0 7px 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: all .2s;
+  }
+  .sidebar-nav a:hover { color: var(--text-primary); border-left-color: var(--accent); }
+  .sidebar-nav a.active { color: var(--accent); border-left-color: var(--accent); }
+  .sidebar-nav .num { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); opacity: 0.7; }
+
+  /* MAIN CONTENT */
+  .main-content { padding: 56px 0; }
+  .section { margin-bottom: 88px; }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    margin-bottom: 36px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 56px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.05);
+    line-height: 1;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  .section-phase {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+    opacity: 0.8;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--text-primary);
+  }
+  .section-subtitle { font-size: 14px; color: var(--text-muted); margin-top: 6px; line-height: 1.5; }
+
+  /* LEVEL CARD */
+  .level-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: border-color 0.25s;
+  }
+  .level-card:hover { border-color: rgba(62,207,178,0.15); }
+  .level-card-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    cursor: pointer;
+    user-select: none;
+    transition: background .2s;
+  }
+  .level-card-header:hover { background: rgba(255,255,255,0.02); }
+  .level-badge {
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+    letter-spacing: 0.05em;
+  }
+  .lv1 { background: rgba(62,207,178,0.1); color: var(--accent); border: 1px solid rgba(62,207,178,0.2); }
+  .lv2 { background: rgba(240,160,80,0.1); color: var(--gold); border: 1px solid rgba(240,160,80,0.2); }
+  .lv3 { background: rgba(224,92,58,0.1); color: var(--rust); border: 1px solid rgba(224,92,58,0.2); }
+  .lv4 { background: rgba(138,148,168,0.08); color: var(--text-muted); border: 1px solid rgba(138,148,168,0.2); }
+  .lv5 { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--border-accent); }
+
+  .level-info { flex: 1; }
+  .level-name { font-family: 'DM Serif Display', serif; font-size: 17px; font-weight: 400; color: var(--text-primary); }
+  .level-meta { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+  .level-toggle { font-size: 11px; color: var(--text-muted); font-family: 'DM Mono', monospace; transition: transform .25s var(--ease); opacity: 0.6; }
+  .level-toggle.open { transform: rotate(180deg); }
+  .level-body { display: none; padding: 0 24px 28px; }
+  .level-body.open { display: block; }
+
+  /* CARDS */
+  .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .sub-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+    transition: border-color 0.25s, background 0.25s;
+  }
+  .sub-card:hover { border-color: rgba(62,207,178,0.1); background: rgba(62,207,178,0.02); }
+  .sub-card-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; opacity: 0.8; }
+  .sub-card h4 { font-family: 'DM Serif Display', serif; font-size: 15px; font-weight: 400; margin-bottom: 10px; color: var(--text-primary); }
+  .sub-card p, .sub-card li { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+  .sub-card ul { padding-left: 16px; }
+  .sub-card li { margin-bottom: 5px; }
+  .sub-card strong { color: var(--text-primary); font-weight: 500; }
+
+  .full-card {
+    background: rgba(255,255,255,0.015);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px 22px;
+    margin-bottom: 14px;
+  }
+  .full-card-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; opacity: 0.7; }
+  .full-card h4 { font-family: 'DM Serif Display', serif; font-size: 15px; font-weight: 400; margin-bottom: 10px; color: var(--text-primary); }
+  .full-card p, .full-card li { font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+  .full-card ul { padding-left: 18px; }
+  .full-card li { margin-bottom: 6px; }
+  .full-card strong { color: var(--text-primary); font-weight: 500; }
+
+  /* CALLOUTS */
+  .callout { border-left: 2px solid var(--accent); padding: 14px 18px; margin: 16px 0; background: var(--accent-glow); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .callout.danger { border-color: var(--rust); background: var(--rust-dim); }
+  .callout.tip { border-color: var(--accent); background: var(--accent-glow); }
+  .callout-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout.danger .callout-label { color: var(--rust); }
+  .callout p { font-size: 13px; line-height: 1.65; color: var(--text-muted); }
+  .callout strong { color: var(--text-primary); }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 36px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 8px; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    opacity: 0.25;
+  }
+  .tl-item { position: relative; margin-bottom: 28px; }
+  .tl-dot {
+    position: absolute;
+    left: -31px; top: 7px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--bg-primary);
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 8px rgba(62,207,178,0.3);
+  }
+  .tl-item h4 { font-family: 'DM Serif Display', serif; font-size: 16px; font-weight: 400; margin-bottom: 4px; color: var(--text-primary); }
+  .tl-item .tl-when { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
+  .tl-item p { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+
+  /* TABLE */
+  .practice-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .practice-table th {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-align: left;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid var(--border);
+    opacity: 0.8;
+  }
+  .practice-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.6; color: var(--text-muted); }
+  .practice-table tr:last-child td { border-bottom: none; }
+  .practice-table tr:hover td { background: rgba(62,207,178,0.02); }
+  .practice-table strong { color: var(--text-primary); font-weight: 500; }
+
+  /* RESOURCE GRID */
+  .resource-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .resource-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+    transition: border-color 0.25s, transform 0.25s var(--ease), box-shadow 0.25s;
+  }
+  .resource-card:hover { border-color: rgba(62,207,178,0.2); transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.4); }
+  .resource-type { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; opacity: 0.7; }
+  .resource-card h4 { font-size: 13px; font-weight: 500; margin-bottom: 4px; color: var(--text-primary); }
+  .resource-card p { font-size: 12px; color: var(--text-muted); }
+
+  /* GEAR */
+  .gear-row { display: grid; grid-template-columns: 130px 1fr 130px; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--border); align-items: start; }
+  .gear-row:last-child { border-bottom: none; }
+  .gear-stage-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+  .gear-desc { font-size: 13px; line-height: 1.65; color: var(--text-muted); }
+  .gear-desc strong { color: var(--text-primary); }
+  .gear-cost { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text-muted); text-align: right; opacity: 0.7; }
+
+  /* MENTOR QUOTE */
+  .mentor-quote {
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--accent);
+    padding: 28px 32px;
+    margin: 32px 0;
+    background: var(--accent-glow);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    position: relative;
+  }
+  .mentor-quote::before {
+    content: '"';
+    font-family: 'DM Serif Display', serif;
+    font-size: 80px;
+    color: rgba(62,207,178,0.12);
+    position: absolute;
+    top: -10px; left: 20px;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .mentor-quote p { font-family: 'DM Serif Display', serif; font-style: italic; font-size: 18px; line-height: 1.65; color: var(--text-primary); padding-left: 16px; }
+  .mentor-credit { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-top: 14px; padding-left: 16px; opacity: 0.6; }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--text-muted);
+    padding: 8px 0;
+    line-height: 1.65;
+    border-bottom: 1px solid var(--border);
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li::before { content: '○'; color: var(--accent); font-size: 12px; margin-top: 3px; flex-shrink: 0; opacity: 0.7; }
+  .checklist strong { color: var(--text-primary); }
+
+  /* PHASE BANNER */
+  .phase-banner {
+    background: linear-gradient(135deg, rgba(62,207,178,0.07) 0%, rgba(62,207,178,0.02) 100%);
+    border: 1px solid rgba(62,207,178,0.14);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+    border-radius: var(--radius);
+  }
+  .phase-banner .pb-num { font-family: 'DM Serif Display', serif; font-size: 36px; font-weight: 400; color: var(--accent); opacity: .2; line-height: 1; }
+  .phase-banner .pb-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--accent); opacity: .6; margin-bottom: 3px; }
+  .phase-banner .pb-name { font-family: 'DM Serif Display', serif; font-size: 18px; font-weight: 400; color: var(--text-primary); }
+
+  /* PILLS */
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .pill { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .06em; padding: 4px 12px; border: 1px solid var(--border); border-radius: 100px; color: var(--text-muted); }
+  .pill.teal { border-color: rgba(62,207,178,0.3); color: var(--accent); background: var(--accent-glow); }
+  .pill.gold { border-color: rgba(240,160,80,0.3); color: var(--gold); background: var(--gold-dim); }
+  .pill.rust { border-color: rgba(224,92,58,0.3); color: var(--rust); background: var(--rust-dim); }
+
+  /* FOOTER */
+  footer {
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 56px 40px;
+    font-size: 13px;
+  }
+  footer .footer-title { font-family: 'DM Serif Display', serif; font-size: 24px; font-weight: 400; color: var(--text-primary); margin-bottom: 14px; }
+  footer p { max-width: 600px; line-height: 1.75; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .two-col { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .sub-grid { grid-template-columns: 1fr; }
+    .hero { padding: 60px 20px 48px; }
+    .container { padding: 0 20px; }
+    .top-strip { padding: 8px 20px; font-size: 9px; }
+    .gear-row { grid-template-columns: 1fr; }
+    .resource-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-strip">
+  <span>The Complete Photography &amp; Cinematography Mastery Blueprint</span>
+  <span>Phone → Professional · 5-Year Roadmap</span>
+</div>
+
+<div class="hero">
+  <div class="container">
+    <p class="hero-eyebrow">Beginner to Master · Smartphone First</p>
+    <h1 class="hero-title">From Zero to<br><em>Visual Mastery</em></h1>
+    <p class="hero-sub">A complete mentorship blueprint for transforming a passionate beginner with only a phone camera into a skilled photographer, cinematographer, and visual storyteller.</p>
+    <div class="hero-tags">
+      <span class="tag accent">Phone Camera First</span>
+      <span class="tag">Photography</span>
+      <span class="tag">Cinematography</span>
+      <span class="tag">Color Grading</span>
+      <span class="tag">Video Editing</span>
+      <span class="tag">Storytelling</span>
+      <span class="tag">Career Guidance</span>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="margin-top:56px">
+  <div class="two-col">
+
+    <aside class="sidebar">
+      <p class="sidebar-label">Contents</p>
+      <nav class="sidebar-nav">
+        <a href="#philosophy"><span class="num">00</span> Mentor's Philosophy</a>
+        <a href="#foundations"><span class="num">01</span> Foundations</a>
+        <a href="#composition"><span class="num">02</span> Composition &amp; Light</a>
+        <a href="#phone-mastery"><span class="num">03</span> Phone Mastery</a>
+        <a href="#editing"><span class="num">04</span> Editing &amp; Grading</a>
+        <a href="#cinematography"><span class="num">05</span> Cinematography</a>
+        <a href="#practice"><span class="num">06</span> Practice System</a>
+        <a href="#timeline"><span class="num">07</span> Mastery Timeline</a>
+        <a href="#artistic"><span class="num">08</span> Artistic Thinking</a>
+        <a href="#gear"><span class="num">09</span> Gear Progression</a>
+        <a href="#resources"><span class="num">10</span> Resources</a>
+        <a href="#career"><span class="num">11</span> Portfolio &amp; Career</a>
+        <a href="#principles"><span class="num">12</span> Mastery Principles</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- 00 -->
+      <section class="section fade-up" id="philosophy">
+        <div class="section-header">
+          <span class="section-num">00</span>
+          <div class="section-title-group">
+            <p class="section-phase">Before you begin</p>
+            <h2 class="section-title">The Mentor's Philosophy</h2>
+            <p class="section-subtitle">The mindset that separates masters from amateurs</p>
+          </div>
+        </div>
+        <div class="mentor-quote">
+          <p>Every master photographer I have ever known started exactly where you are — confused, excited, and holding a camera they barely understood. The camera is not the limit. Your eye is. And the eye can be trained.</p>
+          <p class="mentor-credit">— The foundational truth of this entire roadmap</p>
+        </div>
+        <div class="full-card">
+          <p class="full-card-label">Three non-negotiable truths</p>
+          <ul>
+            <li><strong>Gear does not make the photographer.</strong> The most iconic photographs in history were taken on equipment far inferior to your current smartphone. Henri Cartier-Bresson, who defined modern photojournalism, used a simple 35mm rangefinder. Your phone is not your limitation.</li>
+            <li><strong>You must shoot every single day.</strong> Not when inspired. Not when conditions are perfect. Every day. Even one deliberate frame per day compounds into 365 intentional decisions per year. That is how the eye gets trained.</li>
+            <li><strong>Study more than you shoot.</strong> The greatest technical skill is useless without visual intelligence. You must obsessively study light, films, paintings, photographs, and design. Your visual library is your creative raw material.</li>
+          </ul>
+        </div>
+        <div class="callout tip">
+          <p class="callout-label">Mentor's Rule</p>
+          <p>Before buying anything, before downloading any app — spend one full week just looking. Walk through your city and mentally frame shots without taking a single one. Notice light. Notice shadows. Notice what your eye is drawn to. This trains your brain before your hands.</p>
+        </div>
+      </section>
+
+      <!-- 01 -->
+      <section class="section fade-up" id="foundations">
+        <div class="section-header">
+          <span class="section-num">01</span>
+          <div class="section-title-group">
+            <p class="section-phase">Level 1 · Weeks 1–3</p>
+            <h2 class="section-title">The Technical Foundations</h2>
+            <p class="section-subtitle">The exposure triangle, focus, and what every control actually does</p>
+          </div>
+        </div>
+        <div class="phase-banner">
+          <span class="pb-num">I</span>
+          <div class="pb-text">
+            <p class="pb-label">Phase one</p>
+            <p class="pb-name">Understanding Light &amp; Exposure</p>
+          </div>
+        </div>
+        <div class="level-card">
+          <div class="level-card-header" onclick="toggleLevel('l-exp')">
+            <div class="level-badge lv1">EXP</div>
+            <div class="level-info">
+              <p class="level-name">The Exposure Triangle</p>
+              <p class="level-meta">ISO · Shutter Speed · Aperture — the three legs of every photograph</p>
+            </div>
+            <span class="level-toggle" id="t-l-exp">▼</span>
+          </div>
+          <div class="level-body" id="l-exp">
+            <div class="sub-grid">
+              <div class="sub-card">
+                <p class="sub-card-label">ISO — Light Sensitivity</p>
+                <h4>The sensor's hunger for light</h4>
+                <p>Think of ISO like your eyes adjusting to a dark room. Low ISO (50–200) = clean, sharp image, needs good light. High ISO (800–6400) = can shoot in darkness, but adds "grain" or noise. On phones: keep ISO as low as possible. Only raise it when you absolutely must — dark rooms, night shots.</p>
+                <br><p><strong>Beginner mistake:</strong> Auto ISO jumping to 3200 indoors and producing grainy mush. Learn to override it.</p>
+              </div>
+              <div class="sub-card">
+                <p class="sub-card-label">Shutter Speed — Time</p>
+                <h4>How long the sensor sees</h4>
+                <p>Fast shutter (1/500s+) freezes motion — birds in flight, sports, kids running. Slow shutter (1/30s or less) creates motion blur — silky waterfalls, light trails at night. On phones: slow shutter = you need a tripod or you'll get camera shake. Fast shutter = you need good light.</p>
+                <br><p><strong>Rule of thumb:</strong> Never shoot handheld slower than 1/focal-length. On a phone, rarely below 1/60s.</p>
+              </div>
+            </div>
+            <div class="sub-grid">
+              <div class="sub-card">
+                <p class="sub-card-label">Aperture — Depth</p>
+                <h4>The opening that controls depth of field</h4>
+                <p>On phones your aperture is mostly fixed (around f/1.8–2.8). Wide aperture (f/1.8) = blurry background (bokeh), subject isolation. Narrow aperture (f/11) = everything sharp, great for landscapes. Phones simulate this digitally with "portrait mode" — use it sparingly and understand it's computed, not optical.</p>
+              </div>
+              <div class="sub-card">
+                <p class="sub-card-label">The Triangle in Practice</p>
+                <h4>They push and pull each other</h4>
+                <p>Every time you change one, you affect the others. More light needed? Raise ISO (adds noise), slow shutter (adds blur), or widen aperture (limits depth of field). Photography is constant trade-offs. There is no perfect setting — only the best compromise for what you're trying to say.</p>
+                <br><p><strong>Exercise:</strong> Shoot the same scene 9 ways — 3 ISOs × 3 shutter speeds. Compare the results.</p>
+              </div>
+            </div>
+            <div class="callout">
+              <p class="callout-label">Signs You've Mastered This Level</p>
+              <p>You can predict what your photo will look like before pressing the shutter. You no longer rely on auto mode. When a photo is wrong, you know exactly which control to adjust.</p>
+            </div>
+          </div>
+        </div>
+        <div class="level-card">
+          <div class="level-card-header" onclick="toggleLevel('l-focus')">
+            <div class="level-badge lv1">FOC</div>
+            <div class="level-info">
+              <p class="level-name">Focus &amp; Depth of Field</p>
+              <p class="level-meta">What's sharp, what's not, and why it matters enormously</p>
+            </div>
+            <span class="level-toggle" id="t-l-focus">▼</span>
+          </div>
+          <div class="level-body" id="l-focus">
+            <div class="full-card">
+              <p class="full-card-label">Focus Technique on a Phone</p>
+              <ul>
+                <li>Tap to focus: always tap your subject explicitly. Never trust the phone to guess what matters to you.</li>
+                <li>Lock focus AND exposure together: press and hold on your subject until you see "AE/AF LOCK" — then recompose if needed.</li>
+                <li>Separate focus from exposure: on most phones you can drag the sun icon up/down after tapping to set exposure independently.</li>
+                <li>Focus on the eyes: in any portrait, if the eyes aren't sharp, the photo fails. Non-negotiable.</li>
+                <li>Pre-focus for action: if shooting something moving, focus where it will be, not where it is.</li>
+              </ul>
+            </div>
+            <div class="full-card">
+              <p class="full-card-label">Depth of Field Without a DSLR</p>
+              <p>On a phone, achieve subject separation by: (1) Getting physically closer to your subject, (2) Increasing distance between subject and background, (3) Using portrait mode thoughtfully — check the edges for artifacts, (4) Shooting at your longest focal length (telephoto lens if available). The physics of optics work in your favor here — distance and focal length matter more than aperture.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="section fade-up" id="composition">
+        <div class="section-header">
+          <span class="section-num">02</span>
+          <div class="section-title-group">
+            <p class="section-phase">Level 2 · Weeks 3–8</p>
+            <h2 class="section-title">Composition &amp; Light</h2>
+            <p class="section-subtitle">The visual grammar that makes a photo feel right before the viewer knows why</p>
+          </div>
+        </div>
+        <div class="mentor-quote">
+          <p>Composition is not a set of rules. It is a set of principles for directing the human eye. Master them so completely that you eventually break them — with intention.</p>
+          <p class="mentor-credit">— The truth every composition tutorial skips</p>
+        </div>
+        <div class="level-card">
+          <div class="level-card-header" onclick="toggleLevel('l-comp')">
+            <div class="level-badge lv2">COMP</div>
+            <div class="level-info">
+              <p class="level-name">The 12 Composition Principles</p>
+              <p class="level-meta">Learn one per day. Practice each for 3 days before moving to the next.</p>
+            </div>
+            <span class="level-toggle" id="t-l-comp">▼</span>
+          </div>
+          <div class="level-body" id="l-comp">
+            <table class="practice-table" style="margin-bottom:16px">
+              <thead><tr><th>Principle</th><th>What It Is</th><th>How to Practice</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Rule of Thirds</strong></td><td>Divide frame in 3×3 grid. Place key subjects on intersections. More dynamic than centering.</td><td>Enable grid overlay. Shoot 20 portraits placing eyes on top intersections.</td></tr>
+                <tr><td><strong>Leading Lines</strong></td><td>Roads, fences, rivers, shadows that draw the eye toward the subject. Creates depth.</td><td>Find 5 leading lines in your city. Shoot each from 3 different positions.</td></tr>
+                <tr><td><strong>Framing</strong></td><td>Use elements within the scene (doorways, arches, trees) to frame your subject. Adds depth and context.</td><td>Walk through your home. Find 10 natural frames using furniture, windows, doors.</td></tr>
+                <tr><td><strong>Symmetry</strong></td><td>Perfect symmetry creates calm and elegance. Broken symmetry creates tension. Use deliberately.</td><td>Find a perfectly symmetrical building or reflection. Then find one where symmetry breaks interestingly.</td></tr>
+                <tr><td><strong>Negative Space</strong></td><td>Empty space around a subject that gives it weight and breathing room. Silence speaks.</td><td>Shoot a single person against a large empty sky or wall. The emptiness should feel intentional.</td></tr>
+                <tr><td><strong>Depth &amp; Layers</strong></td><td>Foreground, midground, background. Three planes of interest make a flat image feel 3D.</td><td>Find a shot with something interesting in all three planes. Notice how your eye travels through it.</td></tr>
+                <tr><td><strong>Patterns &amp; Repetition</strong></td><td>Repeating shapes, colors, textures create satisfying rhythm. Breaking a pattern creates drama.</td><td>Find a wall of tiles, a row of windows, a market stall. Shoot the pattern, then find the break.</td></tr>
+                <tr><td><strong>Color Contrast</strong></td><td>Complementary colors (orange/blue, red/green) create visual tension. Similar tones create harmony.</td><td>Hunt for one naturally occurring complementary color pair outdoors. It happens more than you think.</td></tr>
+                <tr><td><strong>Scale &amp; Context</strong></td><td>A person next to a massive building shows scale. A close-up removes it. Choose deliberately.</td><td>Shoot the same architectural subject with a person in it, and without. Notice the difference in feeling.</td></tr>
+                <tr><td><strong>Diagonals</strong></td><td>Diagonal lines create energy and movement. Horizontal lines = calm. Vertical = strength. Diagonal = dynamic.</td><td>Tilt your phone at 45° and shoot something that would otherwise be static. Notice the difference.</td></tr>
+                <tr><td><strong>Texture</strong></td><td>Close-up detail that triggers tactile sensation. Rough brick, smooth glass, worn wood. Make the viewer want to touch it.</td><td>Spend one hour photographing only textures. No people, no landscapes. Only surfaces.</td></tr>
+                <tr><td><strong>Golden Ratio</strong></td><td>The natural spiral found in shells, galaxies, great art. Related to but more organic than Rule of Thirds.</td><td>Study 5 famous paintings and find the golden spiral in each. Then try to find it naturally in a scene.</td></tr>
+              </tbody>
+            </table>
+            <div class="callout danger">
+              <p class="callout-label">The Most Common Beginner Mistake</p>
+              <p>Centering everything. The automatic human instinct is to center the subject. Fight this. The moment you start placing subjects off-center, your photos will immediately feel more professional. Do this even before you understand why it works.</p>
+            </div>
+          </div>
+        </div>
+        <div class="level-card">
+          <div class="level-card-header" onclick="toggleLevel('l-light')">
+            <div class="level-badge lv2">LGT</div>
+            <div class="level-info">
+              <p class="level-name">Understanding &amp; Chasing Light</p>
+              <p class="level-meta">The single most important skill in all of photography</p>
+            </div>
+            <span class="level-toggle" id="t-l-light">▼</span>
+          </div>
+          <div class="level-body" id="l-light">
+            <div class="sub-grid">
+              <div class="sub-card">
+                <p class="sub-card-label">Quality of Light</p>
+                <h4>Hard vs Soft</h4>
+                <p><strong>Hard light</strong> (midday sun, flash) = harsh shadows, high contrast, drama and aggression. <strong>Soft light</strong> (overcast sky, shaded area, window light) = gentle gradients, flattering skin, mood and intimacy. Neither is better. Choosing the wrong one for your subject is wrong.</p>
+              </div>
+              <div class="sub-card">
+                <p class="sub-card-label">Direction of Light</p>
+                <h4>Where light comes from changes everything</h4>
+                <p><strong>Front light:</strong> Flat, evenly lit, no shadows, safe and boring. <strong>Side light:</strong> Dramatic shadows that reveal texture and dimension. <strong>Back light:</strong> Silhouettes, glowing edges, rim light — ethereal and cinematic. <strong>Top light:</strong> Harsh on faces (raccoon eyes), beautiful for food and products.</p>
+              </div>
+            </div>
+            <div class="sub-grid">
+              <div class="sub-card">
+                <p class="sub-card-label">Time of Day</p>
+                <h4>The photographer's clock</h4>
+                <p><strong>Golden Hour:</strong> First/last hour of sun. Warm, directional, soft. The most forgiving light. Shoot everything during this window. <strong>Blue Hour:</strong> 20–30 minutes after sunset. Deep blue sky, artificial lights balance naturally. Magic. <strong>Midday:</strong> Harsh but useful for high-contrast black and white. <strong>Overcast:</strong> God's softbox. Perfect for portraits.</p>
+              </div>
+              <div class="sub-card">
+                <p class="sub-card-label">Indoor Light</p>
+                <h4>Window light is your studio</h4>
+                <p>A large window = a giant softbox. Position your subject at 45° to a large window — this is called Rembrandt lighting and it's been used by painters and photographers for centuries. Shoot with the window behind your back for flat light. Shoot with window to the side for dimension. Shoot facing the window for silhouettes.</p>
+              </div>
+            </div>
+            <div class="callout tip">
+              <p class="callout-label">The Exercise That Changes Everything</p>
+              <p>Photograph the same simple object — a coffee cup, a chair, your hand — in every different light condition over one week. Same object, same camera, every light type. Compare all 30+ images. This single exercise teaches more about light than any book.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="section fade-up" id="phone-mastery">
+        <div class="section-header">
+          <span class="section-num">03</span>
+          <div class="section-title-group">
+            <p class="section-phase">Level 3 · Weeks 6–10</p>
+            <h2 class="section-title">Mastering the Phone Camera</h2>
+            <p class="section-subtitle">Extracting maximum quality from a device most people use at 10% of its capability</p>
+          </div>
+        </div>
+        <div class="level-card">
+          <div class="level-card-header" onclick="toggleLevel('l-phone')">
+            <div class="level-badge lv2">📱</div>
+            <div class="level-info">
+              <p class="level-name">Phone Camera Deep Mastery</p>
+              <p class="level-meta">Strengths, weaknesses, and professional workarounds</p>
+            </div>
+            <span class="level-toggle" id="t-l-phone">▼</span>
+          </div>
+          <div class="level-body" id="l-phone">
+            <div class="sub-grid">
+              <div class="sub-card">
+                <p class="sub-card-label">Phone Strengths — Exploit These</p>
+                <ul>
+                  <li>Always in your pocket. The best camera is the one you have.</li>
+                  <li>Computational photography: multi-frame HDR, Night Mode, AI sharpening.</li>
+                  <li>Ultra-wide lens for dramatic environmental context.</li>
+                  <li>Silent shutter — invisible, non-threatening for street photography.</li>
+                  <li>Video stabilization that rivals ₹50,000 gimbals.</li>
+                  <li>Immediate review and reshoot.</li>
+                </ul>
+              </div>
+              <div class="sub-card">
+                <p class="sub-card-label">Phone Weaknesses — Know These</p>
+                <ul>
+                  <li>Small sensor = poor low-light performance above ISO 800.</li>
+                  <li>Limited dynamic range in harsh contrast scenes.</li>
+                  <li>Digital zoom destroys quality. Never use it.</li>
+                  <li>Portrait mode bokeh is computed — has artifacts at edges.</li>
+                  <li>No manual lens control for true optical depth of field.</li>
+                  <li>Battery drains fast during intensive video shooting.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="full-card">
+              <p class="full-card-label">Professional Settings — Configure These Now</p>
+              <ul>
+                <li><strong>Shoot RAW:</strong> If available, always shoot RAW or RAW+JPEG. You get 3x the editing latitude. Apps: ProCamera (iOS), Open Camera (Android), Camera FV-5.</li>
+                <li><strong>Disable AI enhancements for serious work:</strong> Turn off "Smart HDR", "Deep Fusion" overprocessing. They destroy fine texture for a plasticky look. Shoot clean, grade later.</li>
+                <li><strong>Lock white balance:</strong> Auto WB shifts between shots in a sequence. Lock it when shooting any controlled scene for consistency.</li>
+                <li><strong>Shoot highest resolution:</strong> Use your phone's highest resolution mode. Storage is cheap. Missed detail is forever.</li>
+                <li><strong>Turn on grid lines:</strong> Always. Enable the 3×3 grid overlay permanently.</li>
+                <li><strong>Use volume buttons or a remote shutter:</strong> Tapping the screen introduces micro-shake. Use volume buttons or a ₹200 Bluetooth shutter remote for tripod work.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="section fade-up" id="editing">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <div class="section-title-group">
+            <p class="section-phase">Level 4 · Months 2–4</p>
+            <h2 class="section-title">Editing &amp; Color Grading</h2>
+            <p class="section-subtitle">Post-production is where the mood is built, not just where mistakes are fixed</p>
+          </div>
+        </div>
+        <div class="phase-banner">
+          <span class="pb-num">II</span>
+          <div class="pb-text">
+            <p class="pb-label">Phase two</p>
+            <p class="pb-name">Building the Look in Post</p>
+          </div>
+        </div>
+        <div class="level-card">
+          <div class="level-card-header" onclick="toggleLevel('l-edit')">
+            <div class="level-badge lv3">EDIT</div>
+            <div class="level-info">
+              <p class="level-name">Photo Editing Fundamentals</p>
+              <p class="level-meta">The correct order of operations — doing it wrong compounds errors</p>
+            </div>
+            <span class="level-toggle" id="t-l-edit">▼</span>
+          </div>
+          <div class="level-body" id="l-edit">
+            <div class="full-card">
+              <p class="full-card-label">The Correct Editing Order (Lightroom Mobile)</p>
+              <p>Always edit in this sequence. Each step builds on the last. Skipping ahead creates work you'll have to undo:</p>
+              <ul>
+                <li><strong>1. Crop &amp; Straighten:</strong> Fix composition first. Horizon lines must be level unless deliberately tilted. Re-examine your Rule of Thirds.</li>
+                <li><strong>2. Exposure:</strong> Get overall brightness right. Expose until the key subject looks correctly lit, not the background.</li>
+                <li><strong>3. Contrast:</strong> Separate lights from darks. Increase contrast for drama, decrease for an airy look.</li>
+                <li><strong>4. Highlights &amp; Shadows:</strong> Recover blown-out sky (pull highlights down). Open blocked-up shadows (pull shadows up). Preserve detail in both.</li>
+                <li><strong>5. Whites &amp; Blacks:</strong> Set the true white and true black points. Hold Shift while dragging in Lightroom to auto-clip. This sets your tonal range.</li>
+                <li><strong>6. Tone Curve:</strong> An S-curve adds contrast elegantly. Lifting the shadow end creates a "matte/film" look. This is where your style begins.</li>
+                <li><strong>7. Color — White Balance:</strong> Correct the temperature (warm/cool) and tint (green/magenta) until skin tones look natural.</li>
+                <li><strong>8. Color — HSL:</strong> Adjust individual color channels. Pull blues in sky toward teal for cinematic look. Warm the oranges in skin tones slightly. The most powerful creative tool in the panel.</li>
+                <li><strong>9. Detail — Sharpening:</strong> Add sharpening. Use masking (hold Alt while dragging) to sharpen only the subject, not the background.</li>
+                <li><strong>10. Noise Reduction:</strong> Apply after sharpening. Only as much as needed — over-reducing gives a plastic look.</li>
+                <li><strong>11. Lens Corrections:</strong> Enable profile corrections for your phone model. Fixes vignetting and distortion automatically.</li>
+                <li><strong>12. Vignette (Optional):</strong> A subtle dark vignette draws the eye inward. Use at -10 to -20 maximum. Anything more looks amateur.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="level-card">
+          <div class="level-card-header" onclick="toggleLevel('l-grade')">
+            <div class="level-badge lv3">CLR</div>
+            <div class="level-info">
+              <p class="level-name">Color Grading &amp; Visual Style</p>
+              <p class="level-meta">This is where a technical editor becomes an artist</p>
+            </div>
+            <span class="level-toggle" id="t-l-grade">▼</span>
+          </div>
+          <div class="level-body" id="l-grade">
+            <div class="sub-grid">
+              <div class="sub-card">
+                <p class="sub-card-label">Color Theory for Photographers</p>
+                <h4>The emotional vocabulary of color</h4>
+                <ul>
+                  <li><strong>Warm grades (amber/orange):</strong> Nostalgia, intimacy, golden age, summer, happiness.</li>
+                  <li><strong>Cool grades (blue/teal):</strong> Modern, cold, isolation, night, thriller, technology.</li>
+                  <li><strong>Desaturated:</strong> Documentary, raw, honest, heavy.</li>
+                  <li><strong>Vibrant:</strong> Commercial, energetic, optimistic, Instagram-ready.</li>
+                  <li><strong>Teal &amp; Orange:</strong> The most popular cinematic look. Blue shadows + orange skin tones. Used in nearly every Hollywood blockbuster.</li>
+                </ul>
+              </div>
+              <div class="sub-card">
+                <p class="sub-card-label">Building a Signature Look</p>
+                <h4>Your preset is your visual fingerprint</h4>
+                <p>Study 10 photographers whose color you admire. Pull out their photos and load them into Lightroom. Look at their HSL values, their tone curve shape, their shadow color. Reverse-engineer their look. Do this for 10 photographers over 10 weeks. Your personal style is the synthesis that emerges. Never copy directly — use as reference to understand the mechanics.</p>
+              </div>
+            </div>
+            <div class="full-card">
+              <p class="full-card-label">Advanced Color — Split Toning &amp; LUTs</p>
+              <ul>
+                <li><strong>Split Toning:</strong> Color the shadows and highlights differently. Classic: warm (amber/orange) highlights, cool (blue/teal) shadows. This is the teal-and-orange blockbuster look.</li>
+                <li><strong>LUTs (Look Up Tables):</strong> Pre-built color transformations. Film emulation LUTs (Kodak Portra, Fuji 400H) give a film photograph look. Use at 30–50% opacity — full strength is always too much.</li>
+                <li><strong>Skin Tone Protection:</strong> When grading, always check skin tones last. A beautiful grade that makes skin look green or purple is a failed grade.</li>
+                <li><strong>Calibration Panel:</strong> The most underused panel in Lightroom. Shifting the primary colors at the raw processing level gives you looks impossible to achieve with other tools.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="section fade-up" id="cinematography">
+        <div class="section-header">
+          <span class="section-num">05</span>
+          <div class="section-title-group">
+            <p class="section-phase">Level 5 · Months 3–6</p>
+            <h2 class="section-title">Mobile Cinematography</h2>
+            <p class="section-subtitle">Moving images, story structure, and emotional filmmaking — all from your phone</p>
+          </div>
+        </div>
+        <div class="level-card">
+          <div class="level-card-header" onclick="toggleLevel('l-cinema')">
+            <div class="level-badge lv4">CIN</div>
+            <div class="level-info">
+              <p class="level-name">Shot Types, Camera Movement &amp; Language</p>
+              <p class="level-meta">The visual vocabulary every cinematographer must speak fluently</p>
+            </div>
+            <span class="level-toggle" id="t-l-cinema">▼</span>
+          </div>
+          <div class="level-body" id="l-cinema">
+            <div class="full-card">
+              <p class="full-card-label">The Essential Shot Types</p>
+              <table class="practice-table">
+                <thead><tr><th>Shot Type</th><th>Purpose &amp; Emotion</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Extreme Wide Shot (EWS)</strong></td><td>Establishes location. Makes subject small in environment — loneliness, scale, journey.</td></tr>
+                  <tr><td><strong>Wide Shot (WS)</strong></td><td>Shows full subject in environment. Context. "This is where we are."</td></tr>
+                  <tr><td><strong>Medium Shot (MS)</strong></td><td>Waist up. Conversational. Most common shot in narrative film. Safe, neutral.</td></tr>
+                  <tr><td><strong>Medium Close-Up (MCU)</strong></td><td>Chest to head. The interview shot. Engagement, intimacy, authority.</td></tr>
+                  <tr><td><strong>Close-Up (CU)</strong></td><td>Face fills frame. Emotion. Vulnerability. The most powerful single shot in cinema.</td></tr>
+                  <tr><td><strong>Extreme Close-Up (ECU)</strong></td><td>One eye, a hand, a mouth. Hyper-detail. Tension. Obsession.</td></tr>
+                  <tr><td><strong>Over-the-Shoulder (OTS)</strong></td><td>Subject seen over another's shoulder. Conversation, relationship, power dynamics.</td></tr>
+                  <tr><td><strong>Point of View (POV)</strong></td><td>Camera as subject's eyes. Puts viewer inside the character's experience.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="full-card">
+              <p class="full-card-label">Camera Movements &amp; Their Emotional Language</p>
+              <ul>
+                <li><strong>Static shot:</strong> Camera doesn't move. Subject moves. Observational, powerful, controlled. Underused by beginners who think movement = cinematic.</li>
+                <li><strong>Pan (left/right):</strong> Camera rotates horizontally. Reveals space, follows action, connects two subjects. Keep it slow and deliberate.</li>
+                <li><strong>Tilt (up/down):</strong> Camera rotates vertically. Reveals scale (tilt up a building), shows significance (tilt down to an object of importance).</li>
+                <li><strong>Track/Dolly:</strong> Camera physically moves sideways. Creates depth parallax — background moves at different rate than foreground. Cinematic elegance. Use a skateboard, desk, or phone slider.</li>
+                <li><strong>Push In:</strong> Move toward subject. Rising importance, focus, tension. The Spielberg push-in signals that something matters enormously.</li>
+                <li><strong>Pull Out (Reveal):</strong> Move away from subject. Isolation, powerlessness, the world is bigger than the subject thought.</li>
+                <li><strong>Handheld:</strong> Controlled shake. Energy, urgency, documentary realism. Watch Paul Greengrass films (Bourne) for intentional handheld use.</li>
+              </ul>
+            </div>
+            <div class="sub-grid">
+              <div class="sub-card">
+                <p class="sub-card-label">Phone Video Settings</p>
+                <ul>
+                  <li><strong>Frame rate:</strong> 24fps = cinematic, film-like. 30fps = natural, video, YouTube. 60fps = slow motion when played back at 24fps (2.5× slower). 120/240fps = extreme slo-mo.</li>
+                  <li><strong>Resolution:</strong> 4K where storage allows. 1080p is fine for online delivery. Never shoot below 1080p.</li>
+                  <li><strong>Shutter speed rule:</strong> Set shutter to 2× your frame rate. 24fps → 1/50s shutter. This creates the exact motion blur that makes footage feel like film.</li>
+                  <li><strong>Flat/Log profile:</strong> If available, shoot in a flat color profile. More editing latitude. Grading is easier.</li>
+                </ul>
+              </div>
+              <div class="sub-card">
+                <p class="sub-card-label">Audio — 50% of Your Film</p>
+                <ul>
+                  <li>Bad audio destroys a technically perfect video. Viewers will forgive a shaky camera. They will not forgive muffled audio.</li>
+                  <li>Get a ₹1000–2000 clip-on lavalier microphone for any talking-head content.</li>
+                  <li>Record ambient sound separately on your phone for 2 minutes at every location (room tone). Essential for editing.</li>
+                  <li>Music selection: use it to set pace, not to fill silence. Every music choice is an emotional statement.</li>
+                  <li>Sound design: footsteps, doors, ambient hum — these are often added in post to make footage feel grounded.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="level-card">
+          <div class="level-card-header" onclick="toggleLevel('l-vediting')">
+            <div class="level-badge lv4">VED</div>
+            <div class="level-info">
+              <p class="level-name">Video Editing &amp; Storytelling</p>
+              <p class="level-meta">Pacing, rhythm, transitions, and how emotion is built in the edit</p>
+            </div>
+            <span class="level-toggle" id="t-l-vediting">▼</span>
+          </div>
+          <div class="level-body" id="l-vediting">
+            <div class="full-card">
+              <p class="full-card-label">The Principles of the Edit</p>
+              <ul>
+                <li><strong>Cut on action:</strong> Cut mid-movement, not before or after. A hand reaching for a cup — cut as the hand arrives. This makes cuts invisible.</li>
+                <li><strong>J-cut &amp; L-cut:</strong> In a J-cut, the audio of the next scene begins before you see it — creates flow, feels professional. In an L-cut, the audio of the current scene continues over the next image. Both are standard in all broadcast television.</li>
+                <li><strong>Pacing with music:</strong> Cut to the beat during energetic sequences. Cut slower than the beat for contemplative sequences. The mismatch between sound and cut pace creates emotional dissonance — use deliberately.</li>
+                <li><strong>The 180° rule:</strong> If two people are talking, the camera must always stay on the same side of an imaginary line between them. Crossing it disorients the viewer.</li>
+                <li><strong>Shot variety:</strong> Never cut between two shots of the same size. Wide to close-up is comfortable. Wide to medium close-up feels wrong. Jump cuts between same-size shots feel jarring — use this for stylized effect only.</li>
+                <li><strong>The reaction shot:</strong> Show the listener's face as often as the speaker's. Emotion lives in reaction, not in words.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 -->
+      <section class="section fade-up" id="practice">
+        <div class="section-header">
+          <span class="section-num">06</span>
+          <div class="section-title-group">
+            <p class="section-phase">Ongoing · Every Week</p>
+            <h2 class="section-title">The Structured Practice System</h2>
+            <p class="section-subtitle">Daily exercises, weekly challenges, and monthly projects — the engine of improvement</p>
+          </div>
+        </div>
+        <div class="full-card">
+          <p class="full-card-label">Daily Practice — Non-Negotiable</p>
+          <table class="practice-table">
+            <thead><tr><th>Time</th><th>Exercise</th><th>Duration</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Morning</strong></td><td><strong>The Observation Walk:</strong> Walk 15 minutes without your phone. Only observe. Notice light direction, interesting shadows, color relationships, potential frames. Then go back and shoot.</td><td>30 min</td></tr>
+              <tr><td><strong>Midday</strong></td><td><strong>One Deliberate Shot:</strong> Find one single subject and shoot it 20 different ways — different angles, distances, compositions, light. Resist the instinct to settle for the first good one.</td><td>20 min</td></tr>
+              <tr><td><strong>Evening</strong></td><td><strong>Critical Review:</strong> Review the day's photos ruthlessly. Keep only the ones where every element is deliberate — composition, light, focus, moment. Delete the rest. Build standards.</td><td>15 min</td></tr>
+              <tr><td><strong>Night</strong></td><td><strong>Reference Study:</strong> Study 3 photographs from a master photographer. Identify: (1) where is the light coming from? (2) what is the composition principle used? (3) what emotion does it create and how?</td><td>15 min</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="full-card">
+          <p class="full-card-label">Weekly Challenges (Rotate Through These)</p>
+          <ul>
+            <li><strong>Week A — One Subject, 7 Days:</strong> Choose one simple object (a chair, a candle, a doorway). Photograph only that object for 7 days. Different times, different light, different compositions. By day 7 you will have exhausted all obvious approaches and started discovering original ones.</li>
+            <li><strong>Week B — No Post-Processing:</strong> Shoot for one full week without editing any photos. What you capture is what you keep. This forces you to get everything right in-camera.</li>
+            <li><strong>Week C — Black &amp; White Only:</strong> Remove color from the equation. Now lighting, shape, texture, and contrast carry everything. Nothing reveals compositional weakness faster.</li>
+            <li><strong>Week D — Street &amp; Strangers:</strong> Photograph strangers in public (politely and ethically). This is the hardest exercise for most people and the fastest way to build visual courage and decisiveness.</li>
+          </ul>
+        </div>
+        <div class="full-card">
+          <p class="full-card-label">Monthly Projects</p>
+          <ul>
+            <li><strong>Month 1:</strong> A 12-photo story of one day in your life. Must have a beginning, middle, and end. Must feel cohesive as a series.</li>
+            <li><strong>Month 2:</strong> A 20-photo portrait series of 5 different people. Focus on revealing character, not just documenting appearance.</li>
+            <li><strong>Month 3:</strong> A 60-second short film shot entirely on your phone. Any subject. Story must be clear without any dialogue.</li>
+            <li><strong>Month 4:</strong> A place-based documentary series. 30 photos of one neighborhood, market, or location that tells a complete story of that place.</li>
+            <li><strong>Month 5:</strong> A color study series. 20 photos connected by color theme — each photo must justify its existence in the series.</li>
+            <li><strong>Month 6:</strong> Your first paid or gifted shoot. A friend's birthday, a local cafe, a small business. Real-world stakes, real-world feedback.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="section fade-up" id="timeline">
+        <div class="section-header">
+          <span class="section-num">07</span>
+          <div class="section-title-group">
+            <p class="section-phase">Realistic Expectations</p>
+            <h2 class="section-title">The Mastery Timeline</h2>
+            <p class="section-subtitle">Honest milestones — no shortcuts, no false promises</p>
+          </div>
+        </div>
+        <div class="callout danger">
+          <p class="callout-label">Brutal Honesty</p>
+          <p>You cannot master photography in 90 days. Anyone who tells you otherwise is selling something. Mastery is 5–10 years of deliberate, consistent, self-critical practice. What you CAN do in 90 days is build a foundation strong enough to begin making genuinely good photos. That is not nothing. That is everything.</p>
+        </div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <p class="tl-when">1 Month</p>
+            <h4>Technical Competence</h4>
+            <p>You understand exposure, you shoot in manual, you compose with intention. Your photos are technically correct. They are not yet consistently interesting. This is exactly where you should be.</p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <p class="tl-when">3 Months</p>
+            <h4>Compositional Fluency</h4>
+            <p>Composition is becoming instinctive. You see light before you pick up your phone. You have a developing editing style. Strangers occasionally ask what camera you use — they think it's expensive. It isn't.</p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <p class="tl-when">6 Months</p>
+            <h4>Stylistic Identity Emerging</h4>
+            <p>Your photos look like yours. You have a recognizable color palette, a recurring subject matter you're drawn to, a visual style that shows up consistently. You've shot at least two real-world projects. You understand your gaps.</p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <p class="tl-when">1 Year</p>
+            <h4>Portfolio Quality Work</h4>
+            <p>You consistently produce portfolio-quality photographs. You've shot with a real camera (borrowed or upgraded). You may have done your first paid work. You've studied enough films and photographs to have developed genuine taste — the ability to distinguish between good and excellent.</p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <p class="tl-when">3 Years</p>
+            <h4>Professional Foundation</h4>
+            <p>You can handle professional assignments reliably. You problem-solve on location. Your technical skills are automatic — you no longer think about settings, you think about story. You have a portfolio that can generate income. You understand your genre deeply.</p>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <p class="tl-when">5+ Years</p>
+            <h4>The Beginning of Mastery</h4>
+            <p>You have a voice. Not borrowed from photographers you admire, but genuinely yours. You've found your subject, your light, your pace, your way of being in the world with a camera. This is when it becomes truly interesting — because from here, mastery is never finished. Every great photographer at 60 is still trying to make the best photo of their life.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08 -->
+      <section class="section fade-up" id="artistic">
+        <div class="section-header">
+          <span class="section-num">08</span>
+          <div class="section-title-group">
+            <p class="section-phase">The Deepest Level</p>
+            <h2 class="section-title">Artistic Thinking</h2>
+            <p class="section-subtitle">How masters see differently — developing the eye that no tutorial can give you directly</p>
+          </div>
+        </div>
+        <div class="mentor-quote">
+          <p>Technical knowledge is the floor, not the ceiling. The camera is just a way of recording what you notice. Developing the ability to notice — that is the real work of a photographer's life.</p>
+          <p class="mentor-credit">— The lesson that takes the longest to learn</p>
+        </div>
+        <div class="sub-grid">
+          <div class="sub-card">
+            <p class="sub-card-label">How Professionals See Light</p>
+            <ul>
+              <li>They notice the light source before the subject.</li>
+              <li>They mentally "see" the shadow before raising the camera.</li>
+              <li>They predict how light will change in the next 10 minutes.</li>
+              <li>They evaluate whether the light justifies shooting at all.</li>
+              <li>They can describe the exact quality — color temperature, hardness, direction — of any light instantly.</li>
+            </ul>
+          </div>
+          <div class="sub-card">
+            <p class="sub-card-label">How Great Photographers Think</p>
+            <ul>
+              <li>They think in frames, not in "I'll crop that later."</li>
+              <li>They consider what to exclude more than what to include.</li>
+              <li>They ask: what is the emotion I want to create?</li>
+              <li>They think about their subject's relationship to everything else in the frame.</li>
+              <li>They are patient. They wait for the decisive moment.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="full-card">
+          <p class="full-card-label">How to Analyze Films and Photos — A Practice Method</p>
+          <p>When studying a great photograph, go through this checklist before reading any caption or explanation:</p>
+          <ul>
+            <li><strong>First:</strong> What is your emotional response? Don't skip this — it's the whole point.</li>
+            <li><strong>Second:</strong> Where did your eye enter the frame? Where did it travel?</li>
+            <li><strong>Third:</strong> What is the light source? Direction? Quality? Color temperature?</li>
+            <li><strong>Fourth:</strong> What composition principle(s) are at work?</li>
+            <li><strong>Fifth:</strong> What has been deliberately excluded from the frame?</li>
+            <li><strong>Sixth:</strong> What would this image lose if one element were removed?</li>
+            <li><strong>Finally:</strong> What was the photographer trying to say? Did they succeed?</li>
+          </ul>
+          <p style="margin-top:12px">Do this for one photo per day, every day, for a year. The cumulative effect on your visual intelligence is profound.</p>
+        </div>
+      </section>
+
+      <!-- 09 -->
+      <section class="section fade-up" id="gear">
+        <div class="section-header">
+          <span class="section-num">09</span>
+          <div class="section-title-group">
+            <p class="section-phase">When It Matters</p>
+            <h2 class="section-title">Gear Progression</h2>
+            <p class="section-subtitle">Buy nothing until you've outgrown your phone — then buy exactly what your work demands</p>
+          </div>
+        </div>
+        <div class="callout danger">
+          <p class="callout-label">The Gear Trap — Don't Fall In</p>
+          <p>New photographers buy gear to compensate for skills they haven't developed yet. A ₹1,50,000 camera in the hands of someone who can't expose correctly produces worse results than a phone in the hands of someone who can. Gear questions should only be asked when specific creative limitations are holding your work back — not before.</p>
+        </div>
+        <div>
+          <div class="gear-row">
+            <div>
+              <p class="gear-stage-label">Stage 1</p>
+              <p style="font-size:13px;margin-top:4px;color:var(--text-muted)">Months 0–8</p>
+            </div>
+            <div class="gear-desc">
+              <strong>Phone Camera Only.</strong> Any modern smartphone is sufficient. Focus on learning, not gear. The only purchase justified is a ₹200–500 tripod and a ₹200 Bluetooth shutter remote. If video is important, add a ₹1,000–2,000 clip-on lavalier microphone.
+              <div class="pill-row" style="margin-top:8px">
+                <span class="pill teal">Tripod ₹500</span>
+                <span class="pill teal">Shutter Remote ₹200</span>
+                <span class="pill teal">Lavalier Mic ₹1,500</span>
+              </div>
+            </div>
+            <div class="gear-cost">₹2,200 total</div>
+          </div>
+          <div class="gear-row">
+            <div>
+              <p class="gear-stage-label">Stage 2</p>
+              <p style="font-size:13px;margin-top:4px;color:var(--text-muted)">Months 8–18</p>
+            </div>
+            <div class="gear-desc">
+              <strong>Entry-Level Mirrorless.</strong> If you have exhausted your phone's limitations and have a body of strong work, consider a used Sony A6000/A6100 or Fujifilm X-T20. These are compact, affordable, and have exceptional lens ecosystems. Buy the body used. Start with a single 35mm or 50mm prime lens.
+              <div class="pill-row" style="margin-top:8px">
+                <span class="pill gold">Used Mirrorless ₹25,000–40,000</span>
+                <span class="pill gold">Prime Lens ₹8,000–15,000</span>
+              </div>
+            </div>
+            <div class="gear-cost">₹35,000–55,000</div>
+          </div>
+          <div class="gear-row">
+            <div>
+              <p class="gear-stage-label">Stage 3</p>
+              <p style="font-size:13px;margin-top:4px;color:var(--text-muted)">Year 2+</p>
+            </div>
+            <div class="gear-desc">
+              <strong>Specialized expansion.</strong> Based on what your specific work demands. Portraits: fast 85mm prime. Landscape: wide-angle zoom. Events: fast zoom like 24–70mm f/2.8. Video: add external monitor, proper audio recorder. Lighting: start with one speedlight and learn to use it perfectly before buying more.
+              <div class="pill-row" style="margin-top:8px">
+                <span class="pill rust">Based on your genre</span>
+                <span class="pill rust">Buy only what you've actually needed</span>
+              </div>
+            </div>
+            <div class="gear-cost">Varies</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="section fade-up" id="resources">
+        <div class="section-header">
+          <span class="section-num">10</span>
+          <div class="section-title-group">
+            <p class="section-phase">Your Study Library</p>
+            <h2 class="section-title">Essential Resources</h2>
+            <p class="section-subtitle">What to watch, read, and study — curated ruthlessly, not comprehensively</p>
+          </div>
+        </div>
+        <div class="full-card" style="margin-bottom:16px">
+          <p class="full-card-label">Apps to Install Now</p>
+          <div class="resource-grid">
+            <div class="resource-card"><p class="resource-type">Shooting</p><h4>Lightroom Camera</h4><p>RAW shooting with direct connection to editing. Free.</p></div>
+            <div class="resource-card"><p class="resource-type">Editing</p><h4>Lightroom Mobile</h4><p>The industry standard. Free tier is enough. Master this before anything else.</p></div>
+            <div class="resource-card"><p class="resource-type">Editing</p><h4>Snapseed</h4><p>Google's mobile editor. Selective editing tools are extraordinary. Completely free.</p></div>
+            <div class="resource-card"><p class="resource-type">Video</p><h4>CapCut</h4><p>Best free mobile video editor. Color grading, audio, text, effects. Learn this deeply.</p></div>
+            <div class="resource-card"><p class="resource-type">Video Pro</p><h4>FilMic Pro</h4><p>Manual video controls for serious mobile cinematography. Log shooting.</p></div>
+            <div class="resource-card"><p class="resource-type">Style Ref</p><h4>VSCO</h4><p>Study the presets to understand aesthetic directions. Don't rely on them blindly.</p></div>
+          </div>
+        </div>
+        <div class="full-card" style="margin-bottom:16px">
+          <p class="full-card-label">YouTube Channels — Watch Every Video</p>
+          <div class="resource-grid">
+            <div class="resource-card"><p class="resource-type">Photography</p><h4>Sean Tucker</h4><p>The most philosophical, thoughtful channel on photography. Essential.</p></div>
+            <div class="resource-card"><p class="resource-type">Technical</p><h4>Tony &amp; Chelsea Northrup</h4><p>Rigorous technical explanations. Clear, evidence-based.</p></div>
+            <div class="resource-card"><p class="resource-type">Cinematography</p><h4>Potato Jet</h4><p>Mobile and budget filmmaking. Practical, energetic, excellent.</p></div>
+            <div class="resource-card"><p class="resource-type">Color</p><h4>Cullen Kelly</h4><p>The deepest color grading education available for free online.</p></div>
+            <div class="resource-card"><p class="resource-type">Filmmaking</p><h4>StudioBinder</h4><p>Shot types, cinematography language, screenplay. Invaluable reference.</p></div>
+            <div class="resource-card"><p class="resource-type">Filmmaking</p><h4>Every Frame a Painting</h4><p>(Finished series) Definitive film analysis. Watch every video twice.</p></div>
+          </div>
+        </div>
+        <div class="full-card" style="margin-bottom:16px">
+          <p class="full-card-label">Photographers to Study Obsessively</p>
+          <table class="practice-table">
+            <thead><tr><th>Photographer</th><th>What to Study in Their Work</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Henri Cartier-Bresson</strong></td><td>The decisive moment. Geometric composition. Street photography as art form.</td></tr>
+              <tr><td><strong>Sebastião Salgado</strong></td><td>Black and white mastery. Humanitarian storytelling. Light as moral instrument.</td></tr>
+              <tr><td><strong>Vivian Maier</strong></td><td>Self-taught genius. Geometry in chaos. The found frame in ordinary life.</td></tr>
+              <tr><td><strong>Steve McCurry</strong></td><td>Color relationships. Environmental portraiture. Narrative and emotion.</td></tr>
+              <tr><td><strong>Fan Ho</strong></td><td>Light and shadow as primary subjects. Minimalism. Mood through contrast.</td></tr>
+              <tr><td><strong>Rinko Kawauchi</strong></td><td>Soft light, quiet moments, the extraordinary in the ordinary. Color as emotion.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="full-card">
+          <p class="full-card-label">Films to Study for Visual Language</p>
+          <table class="practice-table">
+            <thead><tr><th>Film</th><th>What to Study</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Blade Runner 2049</strong> (2017)</td><td>Color grading as world-building. Negative space. Roger Deakins' light mastery.</td></tr>
+              <tr><td><strong>The Grand Budapest Hotel</strong></td><td>Symmetrical composition. Color palettes as storytelling. Wes Anderson's visual grammar.</td></tr>
+              <tr><td><strong>Moonlight</strong> (2016)</td><td>Color as emotional state. Handheld intimacy. Naturalistic low-light.</td></tr>
+              <tr><td><strong>Children of Men</strong> (2006)</td><td>Long takes. Handheld documentary realism. Light that feels lived-in.</td></tr>
+              <tr><td><strong>Mad Max: Fury Road</strong></td><td>Action cinematography. Center-framed energy. Color as environment.</td></tr>
+              <tr><td><strong>Roma</strong> (2018)</td><td>Black and white mastery. Deep focus. Stillness and time.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="section fade-up" id="career">
+        <div class="section-header">
+          <span class="section-num">11</span>
+          <div class="section-title-group">
+            <p class="section-phase">Building a Life in the Craft</p>
+            <h2 class="section-title">Portfolio &amp; Career</h2>
+            <p class="section-subtitle">How to turn skill into professional work without shortcuts or illusions</p>
+          </div>
+        </div>
+        <div class="sub-grid">
+          <div class="sub-card">
+            <p class="sub-card-label">Portfolio Principles</p>
+            <ul>
+              <li><strong>Your portfolio is only as strong as its weakest image.</strong> 10 extraordinary photos destroy 50 good ones.</li>
+              <li>Curate brutally. When in doubt, leave it out.</li>
+              <li>Cohesion matters more than variety at first. Show a specific visual point of view.</li>
+              <li>Update it every 3 months. Remove any image that your new work has made look inferior.</li>
+              <li>Get honest critique from people who aren't your friends.</li>
+            </ul>
+          </div>
+          <div class="sub-card">
+            <p class="sub-card-label">Online Presence</p>
+            <ul>
+              <li>Instagram: curated, consistent visual identity. Post 3–4 times per week minimum.</li>
+              <li>Behance or a simple website: for longer-form projects and client-facing work.</li>
+              <li>YouTube/Reels: behind-the-scenes content builds audience faster than finished work alone.</li>
+              <li>Engage genuinely: comment on the work of photographers you respect. Build real relationships.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="full-card">
+          <p class="full-card-label">Getting Your First Paid Work</p>
+          <ul>
+            <li><strong>Months 1–6:</strong> Shoot everything for free. Friends, local businesses, events, anyone who will say yes. Your payment is experience and portfolio material.</li>
+            <li><strong>Month 6–12:</strong> Begin offering "contra" arrangements — shoot for a local café in exchange for credit and product. This is paid work without money changing hands, and it's invaluable for building a real-world portfolio.</li>
+            <li><strong>Year 1+:</strong> Charge your first real fee. Start low. Undercharging at the start is better than under-delivering at a premium. Deliver extraordinary work, ask for referrals, increase rates with every major improvement in skill.</li>
+            <li><strong>Specialization:</strong> The generalist earns less than the specialist. Find one genre you're drawn to — weddings, food, architecture, portraiture, documentary — and build depth. Depth commands premium rates.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="section fade-up" id="principles">
+        <div class="section-header">
+          <span class="section-num">12</span>
+          <div class="section-title-group">
+            <p class="section-phase">The Long Game</p>
+            <h2 class="section-title">Principles of Lifelong Mastery</h2>
+            <p class="section-subtitle">What the greatest photographers understand that beginners don't — yet</p>
+          </div>
+        </div>
+        <div class="phase-banner">
+          <span class="pb-num">∞</span>
+          <div class="pb-text">
+            <p class="pb-label">The final level</p>
+            <p class="pb-name">Mastery is a Direction, Not a Destination</p>
+          </div>
+        </div>
+        <ul class="checklist" style="margin-bottom:28px">
+          <li>The photographer who has found their subject matter — who knows what they are uniquely positioned to say to the world — is more powerful than the photographer who has mastered every technical skill but has nothing particular to say.</li>
+          <li>Consistency defeats talent. The photographer who shoots every day for 5 years will surpass the genius who shoots when inspired.</li>
+          <li>Your taste will always outpace your skill in the beginning. This gap — knowing what's good but not being able to produce it yet — is not a flaw. It is proof that your eye is developing. Trust the process.</li>
+          <li>Seek out criticism from people who know more than you. The most dangerous stage of development is when you know enough to impress people who know nothing.</li>
+          <li>Travel and immerse yourself in different cultures, visual traditions, and environments. The most original photographers are those who have seen the most worlds.</li>
+          <li>Study non-photographic art obsessively. Painting, cinema, architecture, fashion, graphic design — all contain visual wisdom that photography has barely begun to mine.</li>
+          <li>The camera eventually disappears. When you no longer think about f-stops and ISO and shutter speed — when these have become as unconscious as walking — the real creative work begins.</li>
+          <li>Every master photographer you admire has thousands of failed photographs. The willingness to make bad photographs, to risk, to experiment, to fail repeatedly — this is not a weakness. It is the only path.</li>
+        </ul>
+        <div class="mentor-quote">
+          <p>In 50 years of making photographs, I have never once looked at a body of someone's work and thought: if only they had better gear. What I have thought, every single time I have seen something extraordinary, is: this person has learned to see.</p>
+          <p class="mentor-credit">— The final lesson</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <p class="footer-title">From Zero to Visual Mastery</p>
+    <p>This roadmap is not a checklist to be completed in order. It is a reference to return to at every stage of your development. The stage you are in will determine which sections are most alive for you right now. Return to it in six months and a completely different section will speak to you. That is how you know you are growing.</p>
+    <p style="margin-top:16px;font-size:12px;opacity:.4">Phone Camera → Mastery · A Complete Mentorship Blueprint · Photography, Cinematography, Color Grading &amp; Visual Storytelling</p>
+  </div>
+</footer>
+
+<script>
+  function toggleLevel(id) {
+    const body = document.getElementById(id);
+    const toggle = document.getElementById('t-' + id);
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    if (toggle) toggle.classList.toggle('open', !isOpen);
+  }
+
+  const sections = document.querySelectorAll('.section');
+  const navLinks = document.querySelectorAll('.sidebar-nav a');
+  const sectionObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === '#' + id));
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach(s => sectionObs.observe(s));
+
+  const fadeEls = document.querySelectorAll('.fade-up');
+  const fadeObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        fadeObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.07 });
+  fadeEls.forEach(el => fadeObs.observe(el));
+
+  toggleLevel('l-exp');
+</script>
+</body>
+</html>
